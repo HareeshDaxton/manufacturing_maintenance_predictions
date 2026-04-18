@@ -1,5 +1,9 @@
 pipeline {
     agent any
+    environment {
+        DOCKER_HUB_REPO = "hareeshz/gitops-project"
+        DOCKER_HUB_CREDENTIALS_ID = "gitops-dockerhub-token"
+    }
     stages {
         stage('Checkout Github') {
             steps {
@@ -10,11 +14,14 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 echo 'Building Docker image...'
+                dockerImage = docker.build("${DOCKER_HUB_REPO}:latest")
             }
         }
         stage('Push Image to DockerHub') {
             steps {
                 echo 'Pushing Docker image to DockerHub...'
+                    docker.withRegistry('https://registry.hub.docker.com' , "${DOCKER_HUB_CREDENTIALS_ID}") {
+                        dockerImage.push('latest')
             }
         }
         stage('Install Kubectl & ArgoCD CLI') {
